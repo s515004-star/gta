@@ -1,302 +1,204 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Neon Coast — 第一人稱城市沙盒</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#10121c">
+  <title>NEON COAST｜海岸自由城</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, "Noto Sans TC", system-ui, sans-serif; }
-    * { box-sizing: border-box; }
-    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#101b24; }
-    canvas { display:block; }
-    #hud { position:fixed; inset:0; pointer-events:none; color:#fff; text-shadow:0 2px 8px #0009; }
-    #brand { position:absolute; top:22px; left:24px; font-size:12px; letter-spacing:.2em; font-weight:800; color:#ffd36d; }
-    #mission { position:absolute; top:54px; left:24px; padding:12px 16px; min-width:220px; border-left:3px solid #ffcb62; background:#08121bbd; backdrop-filter:blur(8px); }
-    #mission b { display:block; font-size:12px; color:#ffd36d; letter-spacing:.12em; margin-bottom:5px; }
-    #mission span { font-size:14px; }
-    #speed { position:absolute; right:25px; bottom:26px; font-weight:800; font-size:36px; text-align:right; }
-    #speed small { display:block; font-size:10px; letter-spacing:.2em; color:#ffffffb8; }
-    #cash { position:absolute; right:25px; bottom:104px; font-weight:800; font-size:20px; color:#9cffbd; }
-    #viewToggle { position:absolute; right:24px; bottom:164px; pointer-events:auto; cursor:pointer; border:1px solid #ffffff66; background:#08121bcc; color:white; padding:8px 11px; font:700 11px Inter, "Noto Sans TC", system-ui, sans-serif; letter-spacing:.08em; }
-    #prompt { position:absolute; bottom:30px; left:50%; transform:translateX(-50%); padding:10px 14px; background:#071019cc; border:1px solid #ffffff33; border-radius:5px; font-size:13px; }
-    #dot { position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2px; border:1px solid #fff; border-radius:50%; opacity:.8; }
-    #map { position:absolute; right:22px; top:22px; width:142px; height:142px; border:1px solid #ffffff70; border-radius:50%; background:#13232dcc; box-shadow:0 8px 28px #0005; }
-    #overlay { position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(120deg,#08131acc,#0d1c26aa); color:white; z-index:2; }
-    #card { width:min(510px,calc(100% - 36px)); padding:34px; background:#0c1723e8; border:1px solid #ffffff2b; box-shadow:0 24px 80px #0008; }
-    #card .eyebrow { color:#f7bf58; letter-spacing:.22em; font-size:11px; font-weight:800; }
-    h1 { margin:10px 0 8px; font-size:clamp(38px,8vw,64px); letter-spacing:-.06em; line-height:.98; }
-    #card p { color:#d3dbe0; line-height:1.7; font-size:14px; }
-    #start { cursor:pointer; border:0; border-radius:2px; background:#f3bd55; color:#111820; font-weight:900; letter-spacing:.08em; padding:14px 20px; margin-top:10px; width:100%; }
-    #toggleViewMenu { cursor:pointer; border:1px solid #ffffff66; border-radius:2px; background:#ffffff0b; color:#fff; font-weight:700; letter-spacing:.04em; padding:12px 16px; margin-top:8px; width:100%; }
-    .keys { display:grid; grid-template-columns:1fr 1fr; gap:8px 18px; margin:20px 0 8px; font-size:12px; color:#c3cdd4; }
-    kbd { display:inline-block; min-width:24px; padding:3px 6px; border:1px solid #ffffff46; border-radius:3px; color:white; text-align:center; margin-right:5px; }
-    #toast { position:fixed; top:24px; left:50%; transform:translate(-50%,-20px); opacity:0; transition:.25s; z-index:1; background:#09151fe8; padding:10px 16px; border:1px solid #ffcf6c88; color:#ffe0a0; font-size:13px; pointer-events:none; }
-    #toast.show { opacity:1; transform:translate(-50%,0); }
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap');
+    :root{--ink:#f5f3ef;--muted:#aaa8ac;--panel:rgba(18,19,27,.76);--line:rgba(255,255,255,.15);--pink:#ff4e84;--cyan:#50e5e2;--lime:#c7f17b;--gold:#ffbf75}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#11131d;color:var(--ink);font-family:'Noto Sans TC',sans-serif} button{font:inherit;color:inherit;cursor:pointer} #game{position:fixed;inset:0} #game canvas{width:100%;height:100%;display:block;outline:none}
+    .grain{position:fixed;inset:0;pointer-events:none;opacity:.10;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}
+    .vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 42%,rgba(8,9,15,.42) 100%)}
+    .hud{position:fixed;inset:0;z-index:2;pointer-events:none}.topbar{position:absolute;left:32px;right:32px;top:23px;display:flex;justify-content:space-between;align-items:flex-start}.brand{display:flex;gap:12px;align-items:center;text-shadow:0 2px 16px #111}.brandmark{width:37px;height:37px;border:1px solid rgba(255,255,255,.5);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-size:18px;box-shadow:0 0 18px rgba(80,229,226,.18)}.brandname{font:800 21px/.95 'Barlow Condensed',sans-serif;letter-spacing:2.1px}.brandname span{color:var(--cyan)}.brandtag{font-size:9px;letter-spacing:2.1px;color:#c5c4c6;margin-top:5px}.topright{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);padding:9px 13px;border-radius:7px;font-size:11px;color:#ddd}.clockbox{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.8px}.weather-icon{color:var(--gold);margin-right:6px}
+    .leftstack{position:absolute;left:32px;top:94px;display:flex;flex-direction:column;gap:10px;width:224px}.mission{padding:14px 16px 15px;background:linear-gradient(135deg,rgba(24,25,34,.88),rgba(19,20,28,.74));border:1px solid var(--line);border-left:2px solid var(--pink);backdrop-filter:blur(16px);border-radius:6px;box-shadow:0 10px 40px #090a0f25}.eyebrow{font-size:9px;letter-spacing:1.7px;color:var(--pink);font-weight:800}.mission h2{font-size:14px;margin:6px 0 4px}.mission p{font-size:10px;line-height:1.7;margin:0;color:#b8b7bd}.location{font-size:10px;color:#d4d1d3;display:flex;gap:8px;align-items:center;padding:10px 13px;border-radius:5px;border:1px solid var(--line);background:rgba(20,21,29,.65);backdrop-filter:blur(14px)}.location i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+    .rightstack{position:absolute;right:32px;top:90px;width:202px;display:flex;flex-direction:column;align-items:stretch;gap:9px}.mapcard{padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:9px;backdrop-filter:blur(18px);box-shadow:0 12px 38px #08091045}.maphead{display:flex;justify-content:space-between;align-items:center;padding:5px 5px 9px;font-size:9px;letter-spacing:1.3px;font-weight:800;color:#d5d3d3}.maphead span:last-child{color:var(--cyan);font-size:8px}#minimap{display:block;width:100%;aspect-ratio:1.2;border-radius:5px;background:#292a33}.mapfoot{padding:8px 5px 3px;display:flex;justify-content:space-between;color:#b7b5bb;font-size:9px}.mapfoot strong{color:var(--ink);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.8px}.stats{display:flex;gap:7px}.stat{flex:1;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);padding:9px 10px;border-radius:6px}.stat small{display:block;color:#a8a6ac;font-size:8px;letter-spacing:1px}.stat strong{display:block;font:700 14px 'Barlow Condensed',sans-serif;margin-top:3px}.stars{color:var(--gold);letter-spacing:2px}
+    .bottomleft{position:absolute;left:32px;bottom:26px;display:flex;align-items:flex-end;gap:10px}.profile{width:49px;height:49px;border:1px solid rgba(255,255,255,.32);border-radius:50%;background:linear-gradient(145deg,#f5a77e,#b64d68 55%,#3b2749);display:grid;place-items:center;font-size:21px;box-shadow:0 4px 23px #0a0b13}.profileinfo{padding-bottom:3px}.profileinfo strong{font-size:11px;letter-spacing:.4px}.profileinfo small{display:block;color:#c3c0c4;font-size:9px;margin-top:4px}.cash{font:700 16px 'Barlow Condensed',sans-serif;color:var(--lime);margin-left:8px;text-shadow:0 2px 14px #111}
+    .bottomright{position:absolute;right:32px;bottom:26px;display:flex;gap:8px;pointer-events:auto}.iconbtn{border:1px solid var(--line);background:rgba(19,20,28,.8);backdrop-filter:blur(12px);width:41px;height:39px;border-radius:6px;display:grid;place-items:center;color:#dedce0;font-size:15px;transition:.18s}.iconbtn:hover,.iconbtn.active{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+    .hint{position:absolute;left:50%;bottom:27px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(19,20,27,.8);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:7px;padding:9px 14px;color:#d4d1d6;font-size:10px;white-space:nowrap}.key{border:1px solid #777780;border-bottom-width:2px;min-width:22px;height:22px;border-radius:4px;display:inline-grid;place-items:center;font-size:9px;color:#fff;padding:0 5px}.hint strong{color:var(--cyan)}
+    .speedo{position:absolute;right:255px;bottom:21px;width:105px;height:76px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:7px;text-align:center;backdrop-filter:blur(14px);display:none}.speedo.show{display:block}.speednum{font:800 28px/.9 'Barlow Condensed',sans-serif}.speedunit{font-size:8px;color:#aaa;letter-spacing:1.4px;margin-top:5px}.gear{color:var(--pink);font:700 10px 'Barlow Condensed',sans-serif;margin-top:3px}
+    .mode-switch{position:absolute;left:50%;top:22px;transform:translateX(-50%);display:flex;padding:4px;gap:3px;border-radius:8px;border:1px solid var(--line);background:rgba(19,20,28,.8);backdrop-filter:blur(14px);pointer-events:auto}.modebtn{border:0;background:transparent;border-radius:5px;padding:7px 12px;font-size:10px;color:#aaa;transition:.2s}.modebtn.active{background:rgba(80,229,226,.14);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(80,229,226,.24)}
+    .toast{position:absolute;left:50%;top:82px;transform:translate(-50%,-8px);opacity:0;transition:.25s;background:rgba(19,20,27,.88);border:1px solid rgba(80,229,226,.35);padding:9px 15px;border-radius:6px;font-size:11px;color:#f5f3ef;backdrop-filter:blur(16px)}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .crosshair{position:fixed;top:50%;left:50%;width:5px;height:5px;border:1px solid rgba(255,255,255,.75);border-radius:50%;transform:translate(-50%,-50%);z-index:2;display:none;pointer-events:none;box-shadow:0 0 4px #000}
+    .overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(105deg,rgba(11,12,20,.91) 0%,rgba(11,12,20,.73) 46%,rgba(11,12,20,.27) 100%),linear-gradient(0deg,rgba(10,12,18,.25),transparent 60%);transition:opacity .5s}.overlay.hidden{opacity:0;pointer-events:none}.menucard{width:min(1120px,calc(100vw - 64px));display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}.menu-copy{padding:35px 0}.overline{color:var(--cyan);font-size:10px;letter-spacing:3px;font-weight:800}.menu-copy h1{font:900 clamp(67px,10vw,128px)/.8 'Barlow Condensed',sans-serif;letter-spacing:-2px;margin:21px 0 17px;text-shadow:0 6px 36px #070810}.menu-copy h1 em{font-style:normal;color:var(--pink)}.subtitle{font-size:13px;color:#c4c0c7;letter-spacing:.4px;margin-bottom:28px}.menu-desc{font-size:12px;color:#c6c3c9;line-height:2;max-width:445px}.startrow{display:flex;align-items:center;gap:16px;margin-top:31px}.primary{border:0;background:linear-gradient(100deg,#ff4e84,#f56d84);border-radius:5px;padding:13px 23px;font-weight:800;font-size:12px;letter-spacing:.6px;box-shadow:0 8px 30px #fd497233;transition:.2s}.primary:hover{transform:translateY(-2px);filter:brightness(1.12)}.subtle{color:#aaa7b0;font-size:10px;line-height:1.7}.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:29px}.feature{padding:11px 12px;border:1px solid rgba(255,255,255,.11);border-radius:5px;background:rgba(255,255,255,.035);font-size:10px;color:#d4d0d6}.feature b{color:var(--cyan);margin-right:7px}.showcase{position:relative;height:min(520px,68vh);min-height:320px;border:1px solid rgba(255,255,255,.17);border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#f58b79 0%,#8a5a7a 36%,#263c56 71%,#172332 100%);box-shadow:0 28px 85px #07081090}.showcase:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,14,22,.82),transparent 55%),radial-gradient(circle at 72% 23%,#ffda9b 0 5%,#ffb17460 5.5%,transparent 20%)}.showcase .sun{position:absolute;width:78px;height:78px;border-radius:50%;background:#ffdda8;box-shadow:0 0 48px 18px #ffc0809c;top:18%;right:21%}.skyline{position:absolute;bottom:28%;left:0;right:0;height:30%;display:flex;align-items:flex-end;gap:5px;padding:0 4%}.skyline i{display:block;flex:1;background:linear-gradient(90deg,#242b42,#30314c 60%,#25243d);height:var(--h);position:relative;border-top:1px solid #fb89976b}.skyline i:after{content:"";position:absolute;inset:10px 5px;background:repeating-linear-gradient(90deg,transparent 0 8px,#ffc66c99 9px 11px,transparent 12px 17px),repeating-linear-gradient(0deg,transparent 0 11px,#ffc66c77 12px 13px,transparent 14px 19px);opacity:.75}.roadscene{position:absolute;bottom:0;left:0;right:0;height:34%;background:linear-gradient(165deg,#313340,#111723 50%);clip-path:polygon(31% 0,69% 0,100% 100%,0 100%)}.roadline{position:absolute;bottom:-4%;left:49%;height:42%;width:3px;background:repeating-linear-gradient(0deg,#fff0bf 0 18px,transparent 19px 35px);transform:perspective(60px) rotateX(18deg);opacity:.8}.showcar{position:absolute;bottom:14%;left:43%;width:190px;height:65px;transform:skewX(-13deg);filter:drop-shadow(0 10px 12px #05050caa)}.showcar .body{position:absolute;bottom:0;width:100%;height:39px;border-radius:14px 25px 9px 7px;background:linear-gradient(160deg,#ff527b,#b32155 72%);border-top:2px solid #ff9bad}.showcar .roof{position:absolute;left:43px;top:3px;width:92px;height:36px;border-radius:35px 40px 2px 2px;background:linear-gradient(145deg,#54c7d6aa,#282c48 62%);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}.showcar .wheel{position:absolute;bottom:-5px;width:35px;height:35px;border-radius:50%;background:radial-gradient(circle,#77808c 0 14%,#151821 16% 48%,#05070c 52%);border:3px solid #101119}.showcar .wheel.one{left:22px}.showcar .wheel.two{right:18px}.showcar .light{position:absolute;right:1px;bottom:16px;width:15px;height:6px;background:#fff0c3;box-shadow:0 0 14px 4px #ffdc9b}.palm{position:absolute;bottom:28%;left:14%;width:7px;height:136px;background:linear-gradient(90deg,#352a34,#765344);transform:rotate(3deg);transform-origin:bottom}.palm:before{content:"";position:absolute;top:-22px;left:-51px;width:115px;height:66px;background:radial-gradient(ellipse at center,#23544b 0 12%,transparent 13%),linear-gradient(12deg,transparent 39%,#326353 40% 49%,transparent 50%),linear-gradient(48deg,transparent 39%,#326353 40% 49%,transparent 50%),linear-gradient(92deg,transparent 39%,#326353 40% 49%,transparent 50%),linear-gradient(135deg,transparent 39%,#326353 40% 49%,transparent 50%);transform:rotate(-5deg)}.show-caption{position:absolute;left:20px;right:20px;bottom:17px;display:flex;justify-content:space-between;align-items:flex-end}.show-caption b{font:800 23px 'Barlow Condensed',sans-serif;letter-spacing:1.5px}.show-caption small{display:block;color:#d0ccd1;font-size:9px;letter-spacing:1px;margin-top:3px}.show-caption span{font-size:9px;color:var(--cyan);letter-spacing:1px}
+    .panel{position:fixed;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%) scale(.98);width:min(460px,calc(100vw - 32px));max-height:82vh;overflow:auto;padding:23px;background:rgba(19,20,29,.96);border:1px solid rgba(255,255,255,.17);border-radius:9px;box-shadow:0 28px 90px #05060bc9;backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:.2s}.panel.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}.panelhead h2{font:800 23px 'Barlow Condensed',sans-serif;letter-spacing:1px;margin:0}.closebtn{width:29px;height:29px;border:1px solid var(--line);border-radius:5px;background:transparent;color:#aaa}.setting-row{padding:13px 0;border-top:1px solid rgba(255,255,255,.09);display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}.setting-row label{font-size:11px}.setting-row small{grid-column:1;color:#a5a3aa;font-size:9px}.setting-row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--cyan)}.setting-row select{background:#292a34;color:#fff;border:1px solid var(--line);border-radius:4px;padding:6px;font-size:10px}.switch{width:38px;height:21px;appearance:none;background:#444650;border-radius:30px;position:relative;cursor:pointer}.switch:checked{background:#329a99}.switch:after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#eee;transition:.2s}.switch:checked:after{left:20px;background:#fff}
+    .garage-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.car-option{border:1px solid var(--line);background:rgba(255,255,255,.035);padding:11px;border-radius:6px;text-align:left;transition:.18s}.car-option:hover{border-color:var(--cyan);background:rgba(80,229,226,.07)}.car-swatch{height:44px;border-radius:4px;margin-bottom:9px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--swatch),#181923)}.car-swatch:after{content:"";position:absolute;left:18%;right:18%;bottom:9px;height:16px;background:var(--swatch);border-radius:10px 15px 3px 3px;box-shadow:0 -5px 0 -1px #171923,0 8px 0 -4px #05060a;filter:drop-shadow(0 0 7px var(--swatch))}.car-option strong{font-size:10px}.car-option small{display:block;color:#aaa;font-size:9px;margin-top:3px}
+    @media(max-width:760px){.topbar{left:14px;right:14px;top:13px}.brandtag{display:none}.topright .pill:not(.clockbox){display:none}.mode-switch{top:65px}.leftstack{left:14px;top:120px;width:168px}.mission{padding:11px}.mission p{font-size:9px}.rightstack{right:14px;top:120px;width:148px}.bottomleft{left:14px;bottom:17px}.bottomright{right:14px;bottom:17px}.hint{bottom:73px;font-size:9px;max-width:80vw;overflow:hidden}.speedo{right:auto;left:50%;transform:translateX(-50%);bottom:15px}.menucard{display:block;width:calc(100vw - 36px)}.menu-copy{padding:10px 0}.showcase{display:none}.menu-copy h1{font-size:72px}.menu-desc{font-size:11px}.feature-list{margin-top:18px}.startrow{margin-top:20px}.cash{display:none}}
+    @media(max-height:620px){.showcase{height:75vh}.menu-copy{padding:10px 0}.menu-copy h1{font-size:80px}.feature-list{margin-top:16px}.mission p{display:none}.mission{padding:10px}.leftstack{top:78px}.rightstack{top:78px}}
   </style>
 </head>
 <body>
-  <div id="hud">
-    <div id="brand">NEON COAST <span style="color:#fff8">/ FREE ROAM</span></div>
-    <div id="mission"><b>城市漫遊</b><span id="missionText">前往金色光柱，開始你的旅程</span></div>
-    <canvas id="map" width="142" height="142"></canvas>
-    <button id="viewToggle">視角：第一人稱 [V]</button>
-    <div id="dot"></div>
-    <div id="prompt">WASD 移動　滑鼠環顧　E 上車 / 下車</div>
-    <div id="cash">$ <span id="cashNum">1,250</span></div>
-    <div id="speed"><span id="speedNum">0</span><small id="speedUnit">步行</small></div>
+  <div id="game"></div><div class="grain"></div><div class="vignette"></div><div class="crosshair" id="crosshair"></div>
+  <div class="overlay" id="intro">
+    <div class="menucard">
+      <section class="menu-copy">
+        <div class="overline">一座屬於你的城市 · 開放世界原型</div>
+        <h1>NEON<br><em>COAST</em></h1>
+        <div class="subtitle">海岸自由城　／　黃金時刻，永不打烊</div>
+        <p class="menu-desc">海風、霓虹和一整座城市，現在都由你作主。開車漫遊、步行探索，隨時切換你的視角——這趟旅程沒有固定路線。</p>
+        <div class="feature-list"><div class="feature"><b>✦</b>第一人稱／第三人稱</div><div class="feature"><b>◈</b>自由駕駛與多款座駕</div><div class="feature"><b>⌖</b>可探索的海岸街區</div><div class="feature"><b>⚙</b>自訂畫面與操作感</div></div>
+        <div class="startrow"><button class="primary" id="start">進入自由城　→</button><div class="subtle">WASD 移動 · E 互動<br>V 切換視角 · ESC 暫停</div></div>
+      </section>
+      <section class="showcase"><div class="sun"></div><div class="skyline"><i style="--h:42%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i style="--h:82%"></i><i style="--h:63%"></i><i style="--h:92%"></i><i style="--h:57%"></i><i style="--h:72%"></i><i style="--h:45%"></i></div><div class="palm"></div><div class="roadscene"></div><div class="roadline"></div><div class="showcar"><div class="roof"></div><div class="body"></div><div class="wheel one"></div><div class="wheel two"></div><div class="light"></div></div><div class="show-caption"><div><b>VICE COAST, YOUR WAY.</b><small>DRIVE · DISCOVER · MAKE IT YOURS</small></div><span>自由漫遊　✦　24°C</span></div></section>
+    </div>
   </div>
-  <div id="toast"></div>
-  <div id="overlay"><div id="card">
-    <div class="eyebrow">海岸城市 · 開放世界 · 自由漫遊</div>
-    <h1>NEON<br>COAST</h1>
-    <p>沿著海灘大道巡遊，換開不同車款，和街坊、店家互動，找出城市裡的地標。駕駛或步行時都能自由切換視角。</p>
-    <div class="keys"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動 / 駕駛</div><div><kbd>滑鼠</kbd> 環顧方向</div><div><kbd>Shift</kbd> 奔跑 / 加速</div><div><kbd>E</kbd> 互動 / 上下車</div><div><kbd>V</kbd> 切換視角　滾輪調距</div><div><kbd>Space</kbd> 手煞車　<kbd>Esc</kbd> 暫停</div></div>
-    <button id="start">進入城市</button>
-    <button id="toggleViewMenu">切換第一 / 第三人稱視角</button>
-  </div></div>
+  <div class="hud" id="hud" style="display:none">
+    <div class="topbar"><div class="brand"><div class="brandmark">✦</div><div><div class="brandname">NEON <span>COAST</span></div><div class="brandtag">海岸自由城　／　自由漫遊</div></div></div><div class="topright"><div class="pill clockbox" id="clock">19:42</div><div class="pill"><span class="weather-icon">☀</span>晴朗　24°C</div><div class="pill">$ <span id="cash">24,850</span></div></div></div>
+    <div class="mode-switch"><button class="modebtn active" id="firstMode">◉　第一人稱</button><button class="modebtn" id="thirdMode">◎　第三人稱</button></div>
+    <div class="leftstack"><div class="mission"><div class="eyebrow">自由漫遊　／　今日探索</div><h2>日落海岸線</h2><p>去找一台喜歡的車，沿著棕櫚大道開到海邊。想去哪，就去哪。</p></div><div class="location"><i></i><span id="streetName">棕櫚大道　·　南海岸</span></div></div>
+    <div class="rightstack"><div class="mapcard"><div class="maphead"><span>城市地圖</span><span>VICE COAST</span></div><canvas id="minimap" width="320" height="240"></canvas><div class="mapfoot"><span id="mapZone">海岸商業區</span><strong>自由漫遊</strong></div></div><div class="stats"><div class="stat"><small>通緝等級</small><strong class="stars">☆☆☆☆☆</strong></div><div class="stat"><small>探索進度</small><strong id="distanceStat">0.0 KM</strong></div></div></div>
+    <div class="bottomleft"><div class="profile">✦</div><div class="profileinfo"><strong>JORDAN REYES</strong><small>海岸居民　·　城市漫遊者</small></div><div class="cash">$24,850</div></div>
+    <div class="hint" id="hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>移動</span><span class="key">E</span><span>上車／互動</span><span class="key">V</span><span>切換視角</span></div>
+    <div class="speedo" id="speedo"><div class="speednum" id="speed">000</div><div class="speedunit">KM / H</div><div class="gear" id="gear">PARK · N</div></div>
+    <div class="bottomright"><button class="iconbtn" id="garageBtn" title="車庫">▱</button><button class="iconbtn" id="settingsBtn" title="設定">⚙</button><button class="iconbtn" id="pauseBtn" title="暫停">Ⅱ</button></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="panel" id="settingsPanel"><div class="panelhead"><h2>遊戲設定</h2><button class="closebtn" data-close="settingsPanel">✕</button></div>
+    <div class="setting-row"><label>遊戲視角</label><select id="cameraSelect"><option value="first">第一人稱</option><option value="third">第三人稱</option></select><small>按 V 隨時切換，也可用上方快捷按鈕</small></div>
+    <div class="setting-row"><label>第三人稱鏡頭距離 <span id="distVal">6.0</span></label><small>調整跟隨視角與角色之間的距離</small><input id="distSlider" type="range" min="3" max="12" value="6" step="0.5"></div>
+    <div class="setting-row"><label>視野角度 <span id="fovVal">76°</span></label><small>第一人稱與第三人稱共用</small><input id="fovSlider" type="range" min="55" max="100" value="76"></div>
+    <div class="setting-row"><label>滑鼠靈敏度 <span id="sensVal">1.0×</span></label><small>拖曳或鎖定游標時的鏡頭速度</small><input id="sensSlider" type="range" min="0.3" max="2" value="1" step="0.1"></div>
+    <div class="setting-row"><label>鏡頭搖晃</label><input class="switch" id="shakeToggle" type="checkbox" checked><small>依移動和行車速度呈現輕微動態</small></div>
+    <div class="setting-row"><label>顯示操作提示</label><input class="switch" id="hintToggle" type="checkbox" checked><small>畫面下方的鍵盤操作說明</small></div>
+    <div class="setting-row"><label>畫面亮度 <span id="brightVal">100%</span></label><small>調整遊戲畫面的整體亮度</small><input id="brightSlider" type="range" min="70" max="130" value="100"></div>
+  </div>
+  <div class="panel" id="garagePanel"><div class="panelhead"><h2>車庫　／　選擇座駕</h2><button class="closebtn" data-close="garagePanel">✕</button></div><div class="garage-grid" id="garageGrid"></div><p style="font-size:9px;color:#aaa;margin:15px 0 0">選擇座駕會將它送到你身旁。靠近車輛按 E 上車；下車後仍可自由探索。</p></div>
+  <div class="panel" id="pausePanel"><div class="panelhead"><h2>自由漫遊　／　已暫停</h2><button class="closebtn" data-close="pausePanel">✕</button></div><p style="font-size:11px;color:#c8c5ca;line-height:1.8">慢慢來，這座城市不會跑掉。準備好後，回到海岸街頭繼續探索。</p><div style="display:flex;gap:8px;margin-top:16px"><button class="primary" id="resumeBtn">繼續遊戲</button><button class="iconbtn" id="pauseSettings">⚙</button></div></div>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
   <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
+    import * as THREE from 'three';
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x8cc9df);
-    scene.fog = new THREE.Fog(0x9dcbd4, 90, 430);
-    const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, .1, 650);
-    const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-    renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xe4f6ff, 0x90775b, 2.0));
-    const sun = new THREE.DirectionalLight(0xffe4ad, 3.2); sun.position.set(-80,130,70); sun.castShadow=true;
-    sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-150; sun.shadow.camera.right=150; sun.shadow.camera.top=150; sun.shadow.camera.bottom=-150; scene.add(sun);
-
-    const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-    const groundMat=mat(0x8c9a73), roadMat=mat(0x343a3c), sidewalkMat=mat(0xc3b69a), whiteMat=mat(0xf1e8ca), palmMat=mat(0x65503a), leafMat=mat(0x286c59);
-    const boxGeo=new THREE.BoxGeometry(1,1,1);
-    function box(x,y,z,sx,sy,sz,material, opts={}) { const m=new THREE.Mesh(boxGeo,material); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=opts.cast!==false; m.receiveShadow=true; scene.add(m); return m; }
-    box(0,-.35,0,600,.7,600,groundMat,{cast:false});
-
-    // A coastal city laid out in walkable blocks.
-    const blockCenters=[];
-    for(let x=-180;x<=180;x+=60) for(let z=-180;z<=180;z+=60) blockCenters.push([x,z]);
-    for(let v=-210;v<=210;v+=60){
-      box(v,.005,0,14,.06,420,roadMat,{cast:false}); box(0,.006,v,420,.06,14,roadMat,{cast:false});
-      // lane dashes
-      for(let q=-200;q<=200;q+=18){ box(v,.045,q, .16,.015,5,whiteMat,{cast:false}); box(q,.045,v,5,.015,.16,whiteMat,{cast:false}); }
-      // sidewalks
-      box(v+9,.07,0,3,.12,420,sidewalkMat,{cast:false}); box(v-9,.07,0,3,.12,420,sidewalkMat,{cast:false});
-      box(0,.07,v+9,420,.12,3,sidewalkMat,{cast:false}); box(0,.07,v-9,420,.12,3,sidewalkMat,{cast:false});
+    const root=document.getElementById('game');
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0xb17f87);scene.fog=new THREE.FogExp2(0x796574,.0023);
+    const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,700);
+    const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;root.appendChild(renderer.domElement);
+    const hemi=new THREE.HemisphereLight(0xe6b6c6,0x243043,2.0);scene.add(hemi);
+    const sun=new THREE.DirectionalLight(0xffd2a2,3.0);sun.position.set(-80,130,-100);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-150;sun.shadow.camera.right=150;sun.shadow.camera.top=150;sun.shadow.camera.bottom=-150;sun.shadow.bias=-.00025;scene.add(sun);
+    const fill=new THREE.DirectionalLight(0x829ff0,.8);fill.position.set(90,45,80);scene.add(fill);
+    const groundMat=new THREE.MeshStandardMaterial({color:0x45474b,roughness:.96});const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.14;ground.receiveShadow=true;scene.add(ground);
+    const roadMat=new THREE.MeshStandardMaterial({color:0x30323a,roughness:.94}),sidewalkMat=new THREE.MeshStandardMaterial({color:0x85807e,roughness:.88}),lineMat=new THREE.MeshBasicMaterial({color:0xf2dca8}),neonPink=new THREE.MeshStandardMaterial({color:0xff6596,emissive:0xff3779,emissiveIntensity:1.3}),glassMat=new THREE.MeshStandardMaterial({color:0x78b8bf,metalness:.5,roughness:.23,emissive:0x16313a,emissiveIntensity:.3});
+    const boxGeo=new THREE.BoxGeometry(1,1,1);const roads=[];
+    // Long avenues, crossing streets, sidewalks and dashed center lines.
+    for(let i=-5;i<=5;i++){
+      const p=i*42;
+      const rx=new THREE.Mesh(new THREE.PlaneGeometry(520,12),roadMat);rx.rotation.x=-Math.PI/2;rx.position.set(0,-.07,p);rx.receiveShadow=true;scene.add(rx);roads.push({axis:'x',pos:p});
+      const rz=new THREE.Mesh(new THREE.PlaneGeometry(12,520),roadMat);rz.rotation.x=-Math.PI/2;rz.position.set(p,-.069,0);rz.receiveShadow=true;scene.add(rz);roads.push({axis:'z',pos:p});
+      for(const edge of [-7.2,7.2]){const sx=new THREE.Mesh(new THREE.PlaneGeometry(520,2.3),sidewalkMat);sx.rotation.x=-Math.PI/2;sx.position.set(0,-.045,p+edge);scene.add(sx);const sz=new THREE.Mesh(new THREE.PlaneGeometry(2.3,520),sidewalkMat);sz.rotation.x=-Math.PI/2;sz.position.set(p+edge,-.044,0);scene.add(sz)}
+      for(let d=-250;d<250;d+=12){const dash=new THREE.Mesh(new THREE.PlaneGeometry(4,.12),lineMat);dash.rotation.x=-Math.PI/2;dash.position.set(d,-.045,p);scene.add(dash);const dash2=new THREE.Mesh(new THREE.PlaneGeometry(.12,4),lineMat);dash2.rotation.x=-Math.PI/2;dash2.position.set(p,-.044,d);scene.add(dash2)}
     }
-    // Ocean and beach on the east edge
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(260,600),new THREE.MeshStandardMaterial({color:0x32a8c1,roughness:.27,metalness:.14}));
-    water.rotation.x=-Math.PI/2; water.position.set(337,-.04,0); scene.add(water);
-    box(210,.01,0,18,.1,600,mat(0xe5d39e),{cast:false});
-
-    let seed=19841; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-    const buildingColors=[0xc87854,0xd6ad79,0x8e9b91,0x6b8390,0xe0c7a0,0x9c7365,0xc4d0c7,0x7a8582];
-    const obstacles=[];
-    for(const [cx,cz] of blockCenters){
-      const count=2+Math.floor(rand()*3);
-      for(let i=0;i<count;i++){
-        const w=12+rand()*14,d=12+rand()*15,h=10+rand()*48;
-        const x=cx+(rand()-.5)*30,z=cz+(rand()-.5)*30;
-        const bodyMat=mat(buildingColors[Math.floor(rand()*buildingColors.length)]);
-        const b=box(x,h/2+.1,z,w,h,d,bodyMat); obstacles.push({x,z,w,d});
-        // flat roof cap and rows of blue tinted windows
-        box(x,h+.16,z,w+.3,.32,d+.3,mat(0xb59d7c));
-        const glass=mat(0x476675,.36,.12);
-        const floors=Math.floor(h/4.3), cols=Math.max(2,Math.floor(w/3.5));
-        for(let fy=1;fy<floors;fy++) for(let fx=0;fx<cols;fx++){
-          const wx=x-w/2+1.7+fx*(w-3.4)/Math.max(1,cols-1);
-          box(wx,fy*4.1+.1,z-d/2-.015,.95,1.5,.035,glass,{cast:false});
-          box(wx,fy*4.1+.1,z+d/2+.015,.95,1.5,.035,glass,{cast:false});
-        }
+    // Sidewalk paving hints.
+    const curbMat=new THREE.MeshStandardMaterial({color:0xb3a59b,roughness:.9});
+    for(let i=-5;i<=5;i++){let p=i*42;for(const sign of [-1,1]){const curb=new THREE.Mesh(new THREE.BoxGeometry(520,.18,.22),curbMat);curb.position.set(0,.02,p+sign*5.95);scene.add(curb);const curb2=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,520),curbMat);curb2.position.set(p+sign*5.95,.02,0);scene.add(curb2)}}
+    // Deterministic city blocks with sunlit architecture, balconies and neon signage.
+    let seed=1842;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const buildingMats=[0x474955,0x676064,0x465461,0x725e5e,0x46515a,0x8a7166,0x424959].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.78,metalness:.08}));
+    const windowsGeo=new THREE.BoxGeometry(1.2,.78,.08);const windowMats=[new THREE.MeshStandardMaterial({color:0xc89e75,emissive:0xffae61,emissiveIntensity:.52}),new THREE.MeshStandardMaterial({color:0x427583,emissive:0x3e9aa6,emissiveIntensity:.32}),new THREE.MeshStandardMaterial({color:0x393d50,emissive:0x181f3b,emissiveIntensity:.2})];
+    const colliders=[];
+    for(let gx=-5;gx<5;gx++)for(let gz=-5;gz<5;gz++){
+      const cx=gx*42+21,cz=gz*42+21;
+      const count=1+Math.floor(rand()*3);
+      for(let b=0;b<count;b++){
+        const w=8+rand()*11,d=8+rand()*11,h=10+rand()*42;
+        const ox=(rand()-.5)*15,oz=(rand()-.5)*15,x=cx+ox,z=cz+oz;
+        const mat=buildingMats[Math.floor(rand()*buildingMats.length)];
+        const building=new THREE.Mesh(boxGeo,mat);building.scale.set(w,h,d);building.position.set(x,h/2,z);building.castShadow=true;building.receiveShadow=true;scene.add(building);colliders.push({minX:x-w/2-1,maxX:x+w/2+1,minZ:z-d/2-1,maxZ:z+d/2+1});
+        const floors=Math.floor(h/3.2),cols=Math.floor(w/2.1),inst=new THREE.InstancedMesh(windowsGeo,windowMats[Math.floor(rand()*windowMats.length)],Math.max(1,floors*cols*2));let n=0;const dummy=new THREE.Object3D();
+        for(let f=0;f<floors;f++)for(let c=0;c<cols;c++)for(const side of [-1,1]){dummy.position.set(x-w/2+1.2+c*2.1,2.1+f*3.2,z+side*(d/2+.045));dummy.rotation.set(0,side===1?0:Math.PI,0);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix)}inst.count=n;scene.add(inst);
+        if(h>22&&rand()>.4){const sign=new THREE.Mesh(new THREE.BoxGeometry(w*.6,1.1,.18),rand()>.5?neonPink:new THREE.MeshStandardMaterial({color:0x51e1dc,emissive:0x30d6d0,emissiveIntensity:1.4}));sign.position.set(x,h*.58,z-d/2-.12);scene.add(sign)}
+        if(h>35){const roof=new THREE.Mesh(boxGeo,new THREE.MeshStandardMaterial({color:0x30323a}));roof.scale.set(w*.3,1.5,d*.3);roof.position.set(x,h+.75,z);scene.add(roof)}
       }
     }
-    // palms, street lights, and lamps around the blocks
-    for(let x=-210;x<=210;x+=30) for(let z=-210;z<=210;z+=30){
-      if(Math.abs(x%60)<12 && Math.abs(z%60)<12) continue;
-      const trunkH=4.3+rand()*1.2; const px=x+(rand()-.5)*3,pz=z+(rand()-.5)*3;
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.36,trunkH,7),palmMat); trunk.position.set(px,trunkH/2+.12,pz); trunk.castShadow=true; scene.add(trunk);
-      for(let f=0;f<7;f++){
-        const a=f*Math.PI*2/7, len=2.5+rand()*1.2;
-        const leaf=new THREE.Mesh(new THREE.ConeGeometry(.44,len,5),leafMat); leaf.position.set(px+Math.cos(a)*len*.34,trunkH+.3,pz+Math.sin(a)*len*.34); leaf.rotation.z=-Math.cos(a)*.8; leaf.rotation.x=Math.sin(a)*.8; leaf.castShadow=true; scene.add(leaf);
-      }
-    }
+    // Palm trees at selected corners; fronds catch the sunset.
+    const trunkMat=new THREE.MeshStandardMaterial({color:0x70513e,roughness:1}),leafMat=new THREE.MeshStandardMaterial({color:0x23715f,roughness:.8,side:THREE.DoubleSide});
+    function palm(x,z,size=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(size);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.4,8,7),trunkMat);trunk.position.y=4;trunk.castShadow=true;g.add(trunk);for(let i=0;i<8;i++){const a=i*Math.PI/4,leaf=new THREE.Mesh(new THREE.BoxGeometry(.45,.13,5.5),leafMat);leaf.position.set(Math.sin(a)*2.3,7.7-Math.abs(Math.sin(a))*.7,Math.cos(a)*2.3);leaf.rotation.y=a;leaf.rotation.x=.28;leaf.castShadow=true;g.add(leaf)}scene.add(g)}
+    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)if((i+j)%2===0){const x=i*42+6.7,z=j*42+6.7;palm(x,z,.72+rand()*.38);palm(x+14,z+14,.65+rand()*.3)}
+    // Street lamps and warm pools of light.
+    const lampMat=new THREE.MeshStandardMaterial({color:0x34343b,metalness:.65,roughness:.4}),bulbMat=new THREE.MeshBasicMaterial({color:0xffd8a0});
+    for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)if((i+j)%3===0){const x=i*42+10,z=j*42+5;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,6,7),lampMat);pole.position.set(x,3,z);scene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.09,.1),lampMat);arm.position.set(x+.65,5.8,z);scene.add(arm);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),bulbMat);bulb.position.set(x+1.35,5.7,z);scene.add(bulb)}
 
-    // A small fleet of original vehicles. Each has simple arcade handling and its own silhouette.
-    const vehicles=[];
-    const tireMat=mat(0x101316,.9), lampMat=new THREE.MeshStandardMaterial({color:0xffe7a6,emissive:0xffcf70,emissiveIntensity:.6});
-    function makeVehicle(name,x,z,color,style='sedan'){
-      const group=new THREE.Group(); scene.add(group); group.position.set(x,0,z);
-      const paint=mat(color,.35,.16), glass=mat(0x8db4bd,.24,.15), trim=mat(0x20282b,.5);
-      const add=(geo,material,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
-      const length=style==='van'?4.9:style==='pickup'?4.7:style==='sport'?4.15:4.35;
-      add(boxGeo,paint,0,.78,0,style==='van'?2.05:2.1,.72,length);
-      if(style==='van') add(boxGeo,paint,0,1.45,-.35,1.92,.9,2.35);
-      else if(style==='pickup'){
-        add(boxGeo,glass,0,1.34,-.68,1.66,.66,1.48);
-        add(boxGeo,paint,0,1.2,1.47,1.88,.08,.85);
-        add(boxGeo,trim,-.89,1.43,1.47,.08,.48,.85);add(boxGeo,trim,.89,1.43,1.47,.08,.48,.85);
-      } else {
-        const cabinLen=style==='sport'?1.7:2.1;
-        add(boxGeo,glass,0,1.31,-.1,style==='sport'?1.7:1.66,.68,cabinLen);
-        if(style==='taxi'){
-          add(boxGeo,mat(0xf5d25d),0,1.76,-.12,.58,.13,.38);
-          add(boxGeo,mat(0x1d2124),0,.81,0,2.12,.17,.18);
-        }
-      }
-      add(boxGeo,trim,-.91,.47,0,.18,.56,length-.75);add(boxGeo,trim,.91,.47,0,.18,.56,length-.75);
-      for(const wz of [-length*.32,length*.32]) for(const wx of [-1.05,1.05]){
-        const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,16),tireMat);wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.45,wz);wheel.castShadow=true;group.add(wheel);
-      }
-      add(boxGeo,mat(0xa3332a),0,.84,length/2+.02,1.35,.28,.12);
-      add(boxGeo,lampMat,0,.9,-length/2-.02,1.4,.18,.12);
-      const data={name,group,speed:0,yaw:0,style,length};vehicles.push(data);return data;
+    const carTypes=[
+      {name:'Sable GT',kind:'雙門跑車',color:0xd84062,top:0x302437,max:52,turn:1.5,length:4.5,width:2},
+      {name:'Coastline S',kind:'敞篷跑旅',color:0x35a8aa,top:0x252d38,max:45,turn:1.35,length:4.7,width:2.05},
+      {name:'Vantage XR',kind:'性能轎跑',color:0xe2aa4e,top:0x33323a,max:50,turn:1.42,length:4.8,width:2.05},
+      {name:'Mariner XL',kind:'豪華休旅',color:0x586d94,top:0x232c3a,max:38,turn:1.05,length:5.3,width:2.3},
+      {name:'Sunline Classic',kind:'復古肌肉車',color:0xe8e4d8,top:0x463644,max:43,turn:1.12,length:5.05,width:2.2},
+      {name:'Nightshift 88',kind:'街頭改裝車',color:0x8f51bb,top:0x211e2d,max:54,turn:1.65,length:4.3,width:1.95},
+      {name:'Metro Cab',kind:'城市計程車',color:0xd9b536,top:0xeee0bb,max:36,turn:1.15,length:4.7,width:2.05},
+      {name:'Bayview Utility',kind:'全地形皮卡',color:0x5c7c57,top:0x343936,max:39,turn:1.08,length:5.2,width:2.25}
+    ];
+    const driveables=[];
+    function makeCar(typeIndex,x,z,yaw=0,traffic=false){
+      const type=carTypes[typeIndex%carTypes.length],g=new THREE.Group();g.position.set(x,.05,z);g.rotation.y=yaw;g.userData={typeIndex,traffic,speed:traffic?8+rand()*7:0,aiDir:1,aiAxis:rand()>.5?'x':'z',aiLimit:230};
+      const bodyMat=new THREE.MeshStandardMaterial({color:type.color,metalness:.5,roughness:.28}),roofMat=new THREE.MeshStandardMaterial({color:type.top,metalness:.34,roughness:.25}),tireMat=new THREE.MeshStandardMaterial({color:0x13151b,roughness:.92}),rimMat=new THREE.MeshStandardMaterial({color:0xc2b9aa,metalness:.83,roughness:.25}),headMat=new THREE.MeshBasicMaterial({color:0xffe6bd}),tailMat=new THREE.MeshBasicMaterial({color:0xff294c});
+      const L=type.length,W=type.width;
+      const lower=new THREE.Mesh(new THREE.BoxGeometry(W,.55,L),bodyMat);lower.position.y=.58;lower.castShadow=true;lower.receiveShadow=true;g.add(lower);
+      const hood=new THREE.Mesh(new THREE.BoxGeometry(W*.91,.26,L*.34),bodyMat);hood.position.set(0,.88,-L*.31);hood.castShadow=true;g.add(hood);
+      const cabin=new THREE.Mesh(new THREE.BoxGeometry(W*.77,.67,L*.43),roofMat);cabin.position.set(0,1.16,L*.075);cabin.castShadow=true;g.add(cabin);
+      const windshield=new THREE.Mesh(new THREE.BoxGeometry(W*.74,.45,.055),glassMat);windshield.position.set(0,1.19,-L*.148);windshield.rotation.x=-.21;g.add(windshield);
+      const backGlass=new THREE.Mesh(new THREE.BoxGeometry(W*.73,.43,.05),glassMat);backGlass.position.set(0,1.18,L*.29);backGlass.rotation.x=.2;g.add(backGlass);
+      // Bright daytime body highlights and nighttime lamps.
+      for(const side of [-1,1]){const hl=new THREE.Mesh(new THREE.BoxGeometry(.33,.13,.055),headMat);hl.position.set(side*W*.35,.74,-L*.49);g.add(hl);const tl=new THREE.Mesh(new THREE.BoxGeometry(.33,.14,.05),tailMat);tl.position.set(side*W*.35,.74,L*.49);g.add(tl)}
+      const wheels=[];for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,16),tireMat);wheel.rotation.z=Math.PI/2;wheel.position.set(sx*(W/2-.04),.42,sz*(L*.34));wheel.castShadow=true;g.add(wheel);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.235,12),rimMat);rim.rotation.z=Math.PI/2;rim.position.copy(wheel.position);g.add(rim);wheels.push(wheel)}
+      if(type.name==='Bayview Utility'){const bed=new THREE.Mesh(new THREE.BoxGeometry(W*.82,.3,L*.26),roofMat);bed.position.set(0,.91,L*.35);g.add(bed)}
+      g.userData.wheels=wheels;scene.add(g);if(!traffic)driveables.push(g);return g;
     }
-    makeVehicle('海岸轎跑',30,5,0xe34f42,'sedan');
-    makeVehicle('計程車',30,65,0xe7be46,'taxi');
-    makeVehicle('越野皮卡',30,125,0x557c59,'pickup');
-    makeVehicle('跑車',30,-55,0x3f75b7,'sport');
-    makeVehicle('送貨廂型車',30,-115,0xd7d4c6,'van');
-    makeVehicle('海灘巡邏車',30,-175,0x296777,'pickup');
-    let currentVehicle=null, driving=false, cameraMode='first', cash=1250;
+    // Small street interactions make walking around useful as well as driving.
+    const hotspots=[];
+    function makeHotspot(name,action,x,z,color,kind){
+      const g=new THREE.Group();g.position.set(x,0,z);
+      const base=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,.82),new THREE.MeshStandardMaterial({color:0x272832,metalness:.3,roughness:.65}));base.position.y=.55;g.add(base);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(1.24,.88,.68),new THREE.MeshStandardMaterial({color:kind==='coffee'?0xeee0cf:0x394957,roughness:.7}));body.position.y=1.04;body.castShadow=true;g.add(body);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(1.55,.14,.9),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35,roughness:.5}));roof.position.y=1.58;g.add(roof);
+      const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const sx=signCanvas.getContext('2d');sx.fillStyle='#20212b';sx.fillRect(0,0,512,128);sx.fillStyle='#'+color.toString(16).padStart(6,'0');sx.font='bold 62px sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText(name,256,66);const signMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),side:THREE.DoubleSide});const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.29),signMat);sign.position.set(0,1.27,-.351);g.add(sign);
+      const marker=new THREE.Mesh(new THREE.TorusGeometry(.28,.045,7,20),new THREE.MeshBasicMaterial({color:kind==='coffee'?0xffc978:0x50e5e2}));marker.position.y=2.12;g.add(marker);scene.add(g);hotspots.push({name,action,position:new THREE.Vector3(x,0,z)});
+    }
+    makeHotspot('CAFÉ SOL','買一杯海鹽焦糖咖啡，恢復精神（$8）',9,6,0xffbf75,'coffee');
+    makeHotspot('CITY SNAP','拍下城市街景，收藏你的海岸回憶',-9,6,0x50e5e2,'photo');
+    makeHotspot('SUNSET POINT','停下來看看日落海景',0,-9,0xff6596,'view');
+    // Parked cars and a handful of easy-going traffic give the avenues life.
+    for(let i=0;i<30;i++){const axis=i%2===0?'x':'z',road=-168+((i*47)%336),along=-180+((i*79)%360),side=i%4<2?1:-1,x=axis==='x'?along:road+side*3.3,z=axis==='x'?road+side*3.3:along;makeCar((i*3+1)%carTypes.length,x,z,axis==='x'?Math.PI/2:0,i%3===0)}
+    const player={pos:new THREE.Vector3(0,0,7),yaw:0,pitch:0,mode:'first',inCar:null,walkSpeed:11,travel:0};let cameraDistance=6,sensitivity=1,shake=true,controlsEnabled=false,paused=true;
+    // Character model for third-person walking.
+    const avatar=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color:0xc58c72,roughness:.8}),shirt=new THREE.MeshStandardMaterial({color:0x39a9a9,roughness:.78}),pants=new THREE.MeshStandardMaterial({color:0x262e42,roughness:.88}),shoeMat=new THREE.MeshStandardMaterial({color:0x1b1b22});
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.31,.57,4,8),shirt);torso.position.y=1.15;torso.castShadow=true;avatar.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),skin);head.position.y=1.78;head.castShadow=true;avatar.add(head);for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.55,3,7),pants);leg.position.set(s*.15,.48,0);leg.castShadow=true;avatar.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.49,3,7),skin);arm.position.set(s*.39,1.24,0);arm.rotation.z=s*.12;avatar.add(arm);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.14,.34),shoeMat);shoe.position.set(s*.15,.12,-.08);avatar.add(shoe)}scene.add(avatar);
+    // Ocean strip, pier lights and a distant atmospheric horizon.
+    const seaMat=new THREE.MeshStandardMaterial({color:0x285267,roughness:.33,metalness:.24,transparent:true,opacity:.92});const sea=new THREE.Mesh(new THREE.PlaneGeometry(520,95),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(0,-.1,-252);scene.add(sea);
+    const seaLine=new THREE.Mesh(new THREE.PlaneGeometry(520,2),new THREE.MeshBasicMaterial({color:0xf2a489,transparent:true,opacity:.3}));seaLine.rotation.x=-Math.PI/2;seaLine.position.set(0,-.08,-205);scene.add(seaLine);
 
-    // Places and people around town respond to the interaction key.
-    const interactables=[];
-    function addTerminal(x,z,label,color,action){
-      box(x,.8,z,.9,1.6,.55,mat(color,.45));
-      box(x,.98,z-.29,.64,.48,.035,mat(0x183b46,.3,.15),{cast:false});
-      box(x,1.58,z,.75,.08,.46,mat(0xf0dba7));
-      interactables.push({x,z,label,action,available:true});
+    const keys=new Set();let nearestCar=null,lastTime=performance.now(),walkPhase=0,clockSeconds=19*3600+42*60;
+    function forward(yaw){return new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw))}
+    function nearCar(){let best=null,bd=4;for(const c of driveables){if(!c.visible)continue;const d=c.position.distanceTo(player.pos);if(d<bd){bd=d;best=c}}return best}
+    function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2100)}
+    function selectMode(mode){player.mode=mode;document.getElementById('firstMode').classList.toggle('active',mode==='first');document.getElementById('thirdMode').classList.toggle('active',mode==='third');document.getElementById('cameraSelect').value=mode;document.getElementById('crosshair').style.display=mode==='first'&&controlsEnabled?'block':'none';avatar.visible=mode==='third'&&!player.inCar}
+    function spawnType(i){const f=forward(player.yaw),right=new THREE.Vector3(f.z,0,-f.x),p=player.pos.clone().addScaledVector(right,4).addScaledVector(f,-3);const c=makeCar(i,p.x,p.z,player.yaw,false);c.userData.speed=0;toast(`${carTypes[i].name} 已送達，靠近後按 E 上車`);closePanels()}
+    function nearHotspot(){let best=null,bd=3.5;for(const h of hotspots){const d=h.position.distanceTo(player.pos);if(d<bd){bd=d;best=h}}return best}
+    function enterExit(){if(player.inCar){const c=player.inCar;const f=forward(c.rotation.y),right=new THREE.Vector3(f.z,0,-f.x);player.pos.copy(c.position).addScaledVector(right,2.2);player.inCar=null;avatar.visible=player.mode==='third';document.getElementById('speedo').classList.remove('show');toast('已下車，繼續探索海岸城');return}nearestCar=nearCar();if(nearestCar){player.inCar=nearestCar;nearestCar.userData.traffic=false;avatar.visible=false;document.getElementById('speedo').classList.add('show');toast(`已進入 ${carTypes[nearestCar.userData.typeIndex].name}　·　WASD 駕駛`);return}const spot=nearHotspot();if(spot){if(spot.name==='CAFÉ SOL'){let cash=Number(document.getElementById('cash').textContent.replaceAll(',',''));if(cash>=8){cash-=8;document.getElementById('cash').textContent=cash.toLocaleString('en-US');document.querySelector('.cash').textContent='$'+cash.toLocaleString('en-US');toast('海鹽焦糖咖啡，剛剛好。　−$8')}else toast('錢包裡的現金不夠買咖啡')}else if(spot.name==='CITY SNAP'){const cash=Number(document.getElementById('cash').textContent.replaceAll(',',''))+20;document.getElementById('cash').textContent=cash.toLocaleString('en-US');document.querySelector('.cash').textContent='$'+cash.toLocaleString('en-US');toast('街景已收藏！海岸自由城探索紀念　+$20')}else toast('海風正好，夕陽還有一會兒才落下。');return}toast('走近街邊的互動地點或車輛，再按 E')}
+    function blockAt(x,z){return colliders.some(b=>x>b.minX&&x<b.maxX&&z>b.minZ&&z<b.maxZ)}
+    function openPanel(id){closePanels();document.getElementById(id).classList.add('open');paused=true}
+    function closePanels(){document.querySelectorAll('.panel.open').forEach(p=>p.classList.remove('open'));paused=false}
+    function updatePlayer(dt){
+      if(!controlsEnabled||paused)return;
+      if(player.inCar){const c=player.inCar,type=carTypes[c.userData.typeIndex],u=c.userData;let throttle=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),steer=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);u.speed=THREE.MathUtils.clamp(u.speed+throttle*type.max*dt*1.15,-type.max*.38,type.max);u.speed*=Math.pow(.988,dt*60);c.rotation.y+=steer*dt*type.turn*(u.speed<0?-1:1)*Math.min(Math.abs(u.speed)/8,1.25);const f=forward(c.rotation.y),nx=c.position.x+f.x*u.speed*dt,nz=c.position.z+f.z*u.speed*dt;if(!blockAt(nx,nz)&&Math.abs(nx)<245&&Math.abs(nz)<245){c.position.x=nx;c.position.z=nz;player.travel+=Math.abs(u.speed*dt)}else u.speed*= -.18;player.pos.copy(c.position);player.yaw=c.rotation.y;for(const w of u.wheels||[])w.rotation.x+=u.speed*dt*1.6;document.getElementById('speed').textContent=String(Math.round(Math.abs(u.speed)*3.6)).padStart(3,'0');document.getElementById('gear').textContent=u.speed>1?'DRIVE · D':u.speed< -1?'REVERSE · R':'PARK · N';
+      }else{let fwd=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),sid=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);const f=forward(player.yaw),r=new THREE.Vector3(f.z,0,-f.x),move=f.multiplyScalar(fwd).addScaledVector(r,sid);if(move.lengthSq()>0){move.normalize().multiplyScalar(player.walkSpeed*(keys.has('ShiftLeft')?1.55:1)*dt);const nx=player.pos.x+move.x,nz=player.pos.z+move.z;if(!blockAt(nx,player.pos.z))player.pos.x=nx;if(!blockAt(player.pos.x,nz))player.pos.z=nz;player.travel+=move.length();walkPhase+=dt*10;avatar.rotation.y=player.yaw;avatar.position.copy(player.pos);avatar.position.y=Math.abs(Math.sin(walkPhase))*.055}else avatar.position.copy(player.pos)}
+      nearestCar=nearCar();const spot=nearHotspot(),hint=document.getElementById('hint');if(nearestCar&&!player.inCar){hint.innerHTML='<span class="key">E</span><strong>進入車輛</strong><span>　·　</span><span class="key">V</span><span>切換視角</span>'}else if(spot&&!player.inCar){hint.innerHTML=`<span class="key">E</span><strong>${spot.name}</strong><span>　·　</span><span>${spot.action}</span>`}else if(player.inCar){hint.innerHTML='<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>駕駛</span><span class="key">E</span><span>下車</span><span class="key">V</span><span>切換視角</span>'}else hint.innerHTML='<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>移動</span><span class="key">Shift</span><span>奔跑</span><span class="key">E</span><span>互動</span><span class="key">V</span><span>切換視角</span>';
     }
-    addTerminal(40,13,'海灣 ATM',0x426d69,()=>{
-      const atm=interactables.find(o=>o.label==='海灣 ATM');
-      if(atm.available){atm.available=false;cash+=300;notify('ATM 提領成功　+ $300');}
-      else notify('帳戶餘額已領出，稍後再來');
-    });
-    addTerminal(213,10,'海灘飲料攤',0xd18a54,()=>{
-      if(cash>=25){cash-=25;sprintBoostUntil=performance.now()+18000;notify('冰涼椰子水　奔跑加速 18 秒　- $25');}
-      else notify('現金不足，椰子水 $25');
-    });
-    addTerminal(-39,15,'街角便利店',0x58a073,()=>{
-      if(cash>=40){cash-=40;notify('買到補給品　- $40');}
-      else notify('現金不足');
-    });
-    function addNpc(name,x,z,color,lines){
-      const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
-      const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.78,4,8),mat(color));body.position.y=.78;body.castShadow=true;group.add(body);
-      const head=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat(0xb98261));head.position.y=1.48;head.castShadow=true;group.add(head);
-      const npc={x,z,label:name,group,lines,lineIndex:0,action(){notify(`${name}：「${lines[npc.lineIndex++%lines.length]}」`);}};interactables.push(npc);
-    }
-    addNpc('海灘救生員',216,23,0xe6e1cd,['下午浪比較大，留意旗子。','沿著沙灘往南走，日落最好看。']);
-    addNpc('計程車司機',38,67,0x354c59,['市中心現在不塞車。','海岸大道可以一路開到碼頭。']);
-    addNpc('街角店員',-39,21,0x8b684e,['冷飲在左手邊冰櫃。','今天的海風很舒服。']);
-    let sprintBoostUntil=0;
-    const avatar=new THREE.Group();scene.add(avatar);
-    const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.82,4,8),mat(0x374f69));avatarBody.position.y=.82;avatarBody.castShadow=true;avatar.add(avatarBody);
-    const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat(0xc99270));avatarHead.position.y=1.52;avatarHead.castShadow=true;avatar.add(avatarHead);
-
-    // Mission collectibles, placed in a loose scenic loop.
-    const checkpoints=[];
-    for(const [x,z] of [[30,30],[90,90],[150,30],[90,-90],[-30,-150],[-150,-30]]){
-      const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(2.4,.22,10,28),new THREE.MeshBasicMaterial({color:0xffc75e})); ring.position.y=2.4; ring.rotation.x=Math.PI/2; g.add(ring);
-      const beam=new THREE.Mesh(new THREE.CylinderGeometry(.13,.9,7,16,1,true),new THREE.MeshBasicMaterial({color:0xffc75e,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false})); beam.position.y=3.5; g.add(beam);
-      checkpoints.push({group:g,ring,done:false});
-    }
-    let checkpointIndex=0, completedCount=0;
-
-    const keys={}; addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='KeyE')toggleCar();if(e.code==='KeyV')toggleCamera();});
-    addEventListener('keyup',e=>keys[e.code]=false);
-    let yaw=0,pitch=0,locked=false,thirdPersonZoom=6;
-    const overlay=document.getElementById('overlay');
-    document.getElementById('start').onclick=()=>renderer.domElement.requestPointerLock();
-    document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;overlay.style.display=locked?'none':'grid';});
-    document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0018;pitch=Math.max(-1.25,Math.min(1.25,pitch));});
-    addEventListener('wheel',e=>{if(!locked||cameraMode!=='third')return;e.preventDefault();thirdPersonZoom=Math.max(4,Math.min(13,thirdPersonZoom+Math.sign(e.deltaY)*.7));},{passive:false});
-
-    const player=new THREE.Vector3(30,1.7,17), velocity=new THREE.Vector3();
-    const toast=document.getElementById('toast'); let toastTimer;
-    function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2000);}
-    function toggleCamera(){cameraMode=cameraMode==='first'?'third':'first';document.getElementById('viewToggle').textContent=`視角：${cameraMode==='first'?'第一人稱':'第三人稱'} [V]`;notify(cameraMode==='first'?'已切換第一人稱':'已切換第三人稱');}
-    document.getElementById('viewToggle').addEventListener('click',toggleCamera);
-    document.getElementById('toggleViewMenu').addEventListener('click',toggleCamera);
-    function nearestInteractable(){let chosen=null,best=4.5;for(const item of interactables){const d=Math.hypot(player.x-item.x,player.z-item.z);if(d<best){chosen=item;best=d;}}return chosen;}
-    function nearestVehicle(){let chosen=null,best=6;for(const vehicle of vehicles){const d=Math.hypot(player.x-vehicle.group.position.x,player.z-vehicle.group.position.z);if(d<best){chosen=vehicle;best=d;}}return chosen;}
-    function toggleCar(){
-      if(driving){const v=currentVehicle;driving=false;currentVehicle=null;player.set(v.group.position.x+Math.sin(v.yaw)*2.7,1.7,v.group.position.z+Math.cos(v.yaw)*2.7);notify(`已下車：${v.name}`);return;}
-      const v=nearestVehicle();
-      if(v){currentVehicle=v;driving=true;v.speed=0;notify(`已上車：${v.name}`);return;}
-      const item=nearestInteractable();if(item){item.action();document.getElementById('cashNum').textContent=cash.toLocaleString('en-US');return;}
-      notify('靠近車輛、店家或街坊後按 E 互動');
-    }
-
-    function collides(x,z,r=.7){return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+r && Math.abs(z-o.z)<o.d/2+r);}
-    function setThirdPerson(focus,heading,distance,height){
-      const viewYaw=heading+yaw,forward=new THREE.Vector3(-Math.sin(viewYaw),0,-Math.cos(viewYaw));
-      const target=focus.clone();target.y+=1.15;
-      const desired=target.clone().sub(forward.multiplyScalar(distance));desired.y+=height+Math.sin(pitch)*2.5;
-      camera.position.lerp(desired,.16);camera.lookAt(target);
-    }
-    function update(dt){
-      const activePos=driving?currentVehicle.group.position:player;
-      if(driving){
-        const vehicle=currentVehicle,group=vehicle.group;
-        const throttle=(keys.KeyW?1:0)-(keys.KeyS?1:0),steer=(keys.KeyA?1:0)-(keys.KeyD?1:0);
-        const boost=(keys.ShiftLeft||keys.ShiftRight)?1.55:1;
-        vehicle.speed+=throttle*dt*15*boost;vehicle.speed*=Math.pow(keys.Space?.91:.985,dt*60);vehicle.speed=Math.max(-9,Math.min(38*boost,vehicle.speed));
-        vehicle.yaw+=steer*dt*(.75+Math.min(Math.abs(vehicle.speed)/15,1.6))*Math.sign(vehicle.speed||1);
-        const nx=group.position.x-Math.sin(vehicle.yaw)*vehicle.speed*dt,nz=group.position.z-Math.cos(vehicle.yaw)*vehicle.speed*dt;
-        let blocked=collides(nx,nz,1.2);for(const other of vehicles)if(other!==vehicle&&Math.hypot(nx-other.group.position.x,nz-other.group.position.z)<3.5)blocked=true;
-        if(!blocked){group.position.x=nx;group.position.z=nz;}else vehicle.speed*=-.25;
-        group.rotation.y=vehicle.yaw;
-        if(cameraMode==='first'){
-          camera.position.set(group.position.x+Math.sin(vehicle.yaw)*.08,group.position.y+1.45,group.position.z-Math.cos(vehicle.yaw)*.12);
-          camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw+vehicle.yaw,0);
-        }else setThirdPerson(group.position,vehicle.yaw,thirdPersonZoom+1.5+Math.min(Math.abs(vehicle.speed)*.035,2),2.6);
-        document.getElementById('speedNum').textContent=Math.round(Math.abs(vehicle.speed)*3.6);
-        document.getElementById('speedUnit').textContent=vehicle.name;
-        document.getElementById('prompt').textContent=`${vehicle.name}　WASD 駕駛　Shift 加速　Space 手煞車　E 下車`;
-      }else{
-        const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-        const move=new THREE.Vector3();if(keys.KeyW)move.add(f);if(keys.KeyS)move.sub(f);if(keys.KeyD)move.add(r);if(keys.KeyA)move.sub(r);
-        const boosted=performance.now()<sprintBoostUntil;
-        if(move.lengthSq())move.normalize().multiplyScalar(((keys.ShiftLeft||keys.ShiftRight?12:7)*(boosted?1.5:1))*dt);
-        const nx=player.x+move.x,nz=player.z+move.z;
-        if(!collides(nx,player.z,.42))player.x=nx;if(!collides(player.x,nz,.42))player.z=nz;
-        player.y=1.7;avatar.position.set(player.x,0,player.z);avatar.rotation.y=yaw;avatar.visible=cameraMode==='third';
-        if(cameraMode==='first'){camera.position.copy(player);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);}
-        else setThirdPerson(new THREE.Vector3(player.x,0,player.z),0,thirdPersonZoom,2.25);
-        document.getElementById('speedNum').textContent=String(Math.round(move.length()*360));
-        document.getElementById('speedUnit').textContent=boosted?'椰子水加速':'步行';
-        const vehicle=nearestVehicle(),item=nearestInteractable();
-        document.getElementById('prompt').textContent=vehicle?`按 E 駕駛「${vehicle.name}」　V 切換視角`:item?`按 E 互動：${item.label}　V 切換視角`:'WASD 移動　Shift 奔跑　E 互動　V 切換視角';
-      }
-      avatar.visible=!driving&&cameraMode==='third';
-      for(let i=0;i<interactables.length;i++){const obj=interactables[i];if(obj.group)obj.group.rotation.y=Math.sin(performance.now()*.001+i)*.12;}
-      const cp=checkpoints[checkpointIndex];if(cp&&activePos.distanceTo(cp.group.position)<5){cp.done=true;cp.group.visible=false;checkpointIndex++;completedCount++;cash+=250;notify('地標已探索　+ $250');}
-      checkpoints.forEach((c,i)=>{if(!c.done)c.ring.rotation.z=performance.now()*.0006+(i*.6);});
-      document.getElementById('missionText').textContent=completedCount===checkpoints.length?'全部 6 個地標都探索完成！':`探索地標　${completedCount} / ${checkpoints.length}`;
-      document.getElementById('cashNum').textContent=cash.toLocaleString('en-US');
-      drawMap(activePos);
-    }
-
-    const mapCanvas=document.getElementById('map'),ctx=mapCanvas.getContext('2d');
-    function drawMap(pos){
-      ctx.clearRect(0,0,142,142);ctx.save();ctx.beginPath();ctx.arc(71,71,70,0,Math.PI*2);ctx.clip();ctx.fillStyle='#73836a';ctx.fillRect(0,0,142,142);
-      const scale=.36;ctx.translate(71-pos.x*scale,71-pos.z*scale);
-      ctx.fillStyle='#384249';for(let v=-210;v<=210;v+=60){ctx.fillRect(v*scale-2,-100,5,200);ctx.fillRect(-100,v*scale-2,200,5);}
-      ctx.fillStyle='#b29b77';for(const o of obstacles)ctx.fillRect((o.x-o.w/2)*scale,(o.z-o.d/2)*scale,o.w*scale,o.d*scale);
-      const cp=checkpoints[checkpointIndex];if(cp){ctx.fillStyle='#ffd05e';ctx.beginPath();ctx.arc(cp.group.position.x*scale,cp.group.position.z*scale,3,0,Math.PI*2);ctx.fill();}
-      for(const vehicle of vehicles){ctx.fillStyle=vehicle===currentVehicle?'#ff604d':'#f5b45b';ctx.beginPath();ctx.arc(vehicle.group.position.x*scale,vehicle.group.position.z*scale,3,0,Math.PI*2);ctx.fill();}
-      ctx.restore();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(71,71,3.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.beginPath();ctx.arc(71,71,69.5,0,Math.PI*2);ctx.stroke();
-    }
-    const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked)update(dt);renderer.render(scene,camera);}
-    animate();
-    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+    function updateTraffic(dt){for(const c of driveables){if(!c.userData.traffic||c===player.inCar)continue;const u=c.userData;const s=u.speed*dt*u.aiDir;if(u.aiAxis==='x'){c.position.x+=s;if(c.position.x>u.aiLimit||c.position.x< -u.aiLimit){u.aiDir*=-1;c.rotation.y+=Math.PI}}else{c.position.z+=s;if(c.position.z>u.aiLimit||c.position.z< -u.aiLimit){u.aiDir*=-1;c.rotation.y+=Math.PI}}}}
+    function updateCamera(dt){const focus=player.pos.clone();let desired;if(player.inCar){focus.y+=player.mode==='first'?1.27:1.0;const f=forward(player.yaw);if(player.mode==='first')desired=focus.clone().addScaledVector(f,.65);else desired=focus.clone().addScaledVector(f,-cameraDistance).add(new THREE.Vector3(0,cameraDistance*.46,0))}else if(player.mode==='first'){focus.y+=1.59;const f=forward(player.yaw);desired=focus.clone().addScaledVector(f,.28);desired.y+=Math.sin(player.pitch)*.15}else{focus.y+=1.05;const f=forward(player.yaw);desired=focus.clone().addScaledVector(f,-cameraDistance).add(new THREE.Vector3(0,cameraDistance*.42+Math.sin(player.pitch)*2.5,0))}
+      camera.position.lerp(desired,1-Math.pow(.001,dt));const look=focus.clone().addScaledVector(forward(player.yaw),player.mode==='first'?10:5);look.y+=Math.sin(player.pitch)*(player.mode==='first'?10:4);camera.lookAt(look);if(shake&&player.inCar&&Math.abs(player.inCar.userData.speed)>10){camera.position.y+=Math.sin(performance.now()*.012)*.012}}
+    function drawMap(){const c=document.getElementById('minimap'),ctx=c.getContext('2d'),w=c.width,h=c.height,scale=.32;ctx.fillStyle='#292b35';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2-player.pos.x*scale,h/2-player.pos.z*scale);ctx.fillStyle='#53515a';for(let i=-250;i<=250;i+=42){ctx.fillRect(i*scale-2,-h,4,h*2);ctx.fillRect(-w,i*scale-2,w*2,4)}ctx.fillStyle='#32343e';for(const b of colliders){ctx.fillRect(b.minX*scale,b.minZ*scale,(b.maxX-b.minX)*scale,(b.maxZ-b.minZ)*scale)}ctx.strokeStyle='#f5cf9b';ctx.lineWidth=1;for(const c of driveables){ctx.beginPath();ctx.arc(c.position.x*scale,c.position.z*scale,c===player.inCar?3:1.7,0,Math.PI*2);ctx.fillStyle=c===player.inCar?'#ff4e84':'#8ca9aa';ctx.fill()}ctx.restore();ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-player.yaw);ctx.fillStyle='#50e5e2';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();ctx.strokeStyle='rgba(255,255,255,.15)';ctx.strokeRect(.5,.5,w-1,h-1)}
+    function loop(now){requestAnimationFrame(loop);const dt=Math.min(.04,(now-lastTime)/1000);lastTime=now;updatePlayer(dt);updateTraffic(dt);updateCamera(dt);renderer.render(scene,camera);drawMap();clockSeconds+=dt*5;if(clockSeconds>=24*3600)clockSeconds-=24*3600;const hh=String(Math.floor(clockSeconds/3600)).padStart(2,'0'),mm=String(Math.floor(clockSeconds%3600/60)).padStart(2,'0');document.getElementById('clock').textContent=hh+':'+mm;document.getElementById('distanceStat').textContent=(player.travel/1000).toFixed(1)+' KM';if(player.pos.z < -190)document.getElementById('mapZone').textContent='南海岸 · 海濱大道';else if(Math.abs(player.pos.x)<50&&Math.abs(player.pos.z)<50)document.getElementById('mapZone').textContent='海岸商業區';else document.getElementById('mapZone').textContent='棕櫚住宅區'}requestAnimationFrame(loop);
+    function startGame(){document.getElementById('intro').classList.add('hidden');document.getElementById('hud').style.display='block';controlsEnabled=true;paused=false;renderer.domElement.requestPointerLock?.();toast('歡迎來到海岸自由城，想去哪裡都可以')}
+    document.getElementById('start').addEventListener('click',startGame);
+    document.getElementById('firstMode').onclick=()=>selectMode('first');document.getElementById('thirdMode').onclick=()=>selectMode('third');document.getElementById('settingsBtn').onclick=()=>openPanel('settingsPanel');document.getElementById('garageBtn').onclick=()=>openPanel('garagePanel');document.getElementById('pauseBtn').onclick=()=>openPanel('pausePanel');document.getElementById('pauseSettings').onclick=()=>openPanel('settingsPanel');document.getElementById('resumeBtn').onclick=()=>closePanels();
+    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closePanels());
+    document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement){document.getElementById('crosshair').style.display='none'}});
+    renderer.domElement.addEventListener('click',()=>{if(controlsEnabled&&!paused&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
+    document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&controlsEnabled&&!paused){player.yaw-=e.movementX*.002*sensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0017*sensitivity,-1.05,1.05)}});
+    document.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='KeyV'&&controlsEnabled){selectMode(player.mode==='first'?'third':'first');toast(player.mode==='first'?'已切換第一人稱':'已切換第三人稱')}if(e.code==='KeyE'&&controlsEnabled&&!paused)enterExit();if(e.code==='Escape'&&controlsEnabled){if(document.querySelector('.panel.open'))closePanels();else openPanel('pausePanel')}if(e.code==='KeyM'&&controlsEnabled)openPanel('garagePanel')});document.addEventListener('keyup',e=>keys.delete(e.code));
+    document.getElementById('cameraSelect').onchange=e=>selectMode(e.target.value);document.getElementById('distSlider').oninput=e=>{cameraDistance=+e.target.value;document.getElementById('distVal').textContent=cameraDistance.toFixed(1)};document.getElementById('fovSlider').oninput=e=>{camera.fov=+e.target.value;camera.updateProjectionMatrix();document.getElementById('fovVal').textContent=e.target.value+'°'};document.getElementById('sensSlider').oninput=e=>{sensitivity=+e.target.value;document.getElementById('sensVal').textContent=sensitivity.toFixed(1)+'×'};document.getElementById('shakeToggle').onchange=e=>shake=e.target.checked;document.getElementById('hintToggle').onchange=e=>document.getElementById('hint').style.display=e.target.checked?'flex':'none';document.getElementById('brightSlider').oninput=e=>{renderer.toneMappingExposure=e.target.value/100;document.getElementById('brightVal').textContent=e.target.value+'%'};
+    const grid=document.getElementById('garageGrid');carTypes.forEach((c,i)=>{const b=document.createElement('button');b.className='car-option';b.innerHTML=`<div class="car-swatch" style="--swatch:#${c.color.toString(16).padStart(6,'0')}"></div><strong>${c.name}</strong><small>${c.kind}　·　極速 ${Math.round(c.max*3.6)} km/h</small>`;b.onclick=()=>spawnType(i);grid.appendChild(b)});
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
+    selectMode('first');avatar.position.copy(player.pos);
   </script>
 </body>
 </html>
